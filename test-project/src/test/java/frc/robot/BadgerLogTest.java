@@ -7,11 +7,13 @@ import edu.wpi.first.networktables.NetworkTable;
 import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.networktables.PubSubOption;
 import edu.wpi.first.networktables.IntegerTopic;
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.networktables.DoubleTopic;
 import edu.wpi.first.networktables.TopicInfo;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import java.time.Instant;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -74,6 +76,23 @@ public class BadgerLogTest {
         assertThat(instanceTable.getSubTable("record").getDoubleTopic("value").getEntry(-1, options).get()).isEqualTo(3.4);
         assertThat(instanceTable.getSubTable("record").getIntegerTopic("count").getEntry(-1, options).get()).isEqualTo(3);
         assertThat(instanceTable.getDoubleTopic("getBasicInteger").getEntry(-1, options).get()).isEqualTo(1 * 0.333, within(0.001));
+
+        Instant start = Instant.now();
+        NoAnnotation noAnnotation = new NoAnnotation();
+        for(int i=0; i<1000000; i++) {
+            noAnnotation = new NoAnnotation();
+        }
+        Instant end = Instant.now();
+        System.out.println("NoAnnotation creation time for 1,000,000 instances: " + (end.toEpochMilli() - start.toEpochMilli()) + " ms");
+
+        Pose2d poseInstance;
+        start = Instant.now();
+        for(int i=0; i<1000000; i++) {
+            poseInstance = new Pose2d();
+        }
+        end = Instant.now();
+        System.out.println("Pose2d creation time for 1,000,000 instances: " + (end.toEpochMilli() - start.toEpochMilli()) + " ms");
+
 
 /* The rest of this code is AI generated and needs some work.
 

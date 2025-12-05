@@ -62,11 +62,6 @@ wpi.java.debugJni = false
 //noinspection GroovyUnusedAssignment
 def includeDesktopSupport = true
 
-// Define the local library dependency and explicitly state it is built by the 'buildLib' task.
-// This ensures Gradle resolves the dependency order correctly and expects the file to be generated.
-def localLib = files("../lib/build/libs/lib.jar")
-localLib.builtBy('buildLib')
-
 dependencies {
     annotationProcessor wpi.java.deps.wpilibAnnotations()
     implementation wpi.java.deps.wpilib()
@@ -94,31 +89,9 @@ dependencies {
 
     implementation "org.aspectj:aspectjrt:1.9.24"
     
-    // Use the localLib variable which includes the builtBy information
-    aspect localLib
-    implementation localLib
-    annotationProcessor localLib
-}
-
-tasks.register('simulate') {
-    dependsOn('buildLib', 'simulateJava')
-}
-
-tasks.register('buildLib', GradleBuild) {
-    dir = '../lib'
-    tasks = ['build']
-}
-
-// Ensure the library is built before compiling Java code, as we depend on the jar file
-tasks.named('compileJava') {
-    dependsOn 'buildLib'
-}
-tasks.named('compileTestJava') {
-    dependsOn 'buildLib'
-}
-
-sourceSets {
-    files("../lib/build/libs/lib-sources.jar")
+    aspect project(':badgerlog') 
+    implementation project(':badgerlog') 
+    annotationProcessor project(':badgerlog') 
 }
 
 test{
